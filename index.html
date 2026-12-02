@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYOUN</title>
+<meta name="description" content="Tools for animators by MYOUN.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="MYOUN">
+<meta property="og:description" content="Tools for animators">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f1f1f'/><text x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23ffffff'>M</text></svg>">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site-head">
+    <a class="wordmark" href="./">MYOUN</a>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-set-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-set-lang="zhHans" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>MYOUN</h1>
+      <p class="lede">
+        <span data-lang="ja">アニメーターが自分の仕事のために作るツール。</span>
+        <span data-lang="ko">애니메이터가 자기 일을 위해 만드는 도구.</span>
+        <span data-lang="en">Tools an animator makes for the work.</span>
+        <span data-lang="fr">Des outils qu'un animateur fait pour son travail.</span>
+        <span data-lang="zhHans">动画师为自己的工作而做的工具。</span>
+      </p>
+    </div>
+
+    <!-- Each card is a site's path and nothing else. Its icon, name, one line
+         and status line are read from that site's own page — the elements it
+         marks data-home="…" — so an app's words are written once, in its own
+         site, and this page follows (decided 2026-12-02). A card whose site
+         does not answer yet keeps its place, shows its name and is not a link
+         until it does. -->
+    <section class="apps" aria-label="Apps">
+      <a class="app" href="anicel-site/" data-site="anicel-site/">
+        <img class="app-icon" alt="">
+        <div class="app-text">
+          <h2 data-slot="name">Anicel</h2>
+          <p data-slot="blurb"></p>
+          <p class="app-meta" data-slot="meta"></p>
+        </div>
+      </a>
+      <a class="app" href="anisched-site/" data-site="anisched-site/">
+        <img class="app-icon" alt="">
+        <div class="app-text">
+          <h2 data-slot="name">Anisched</h2>
+          <p data-slot="blurb"></p>
+          <p class="app-meta" data-slot="meta"></p>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>© MYOUN</p>
+  </footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('[data-set-lang]');
+  const tagOf = (lang) => (lang === 'zhHans' ? 'zh-Hans' : lang);
+  // One origin for the home and every app's site (myoun99.github.io), so a
+  // language picked on any of them is the one the next page opens in.
+  const KEY = 'anicel-lang';
+  const apply = (lang) => {
+    document.documentElement.lang = tagOf(lang);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+    try { localStorage.setItem(KEY, lang); } catch (_) {}
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.setLang)));
+  let first = 'ja';
+  try {
+    const saved = localStorage.getItem(KEY);
+    const reader = navigator.language;
+    if (saved) first = saved;
+    else if (reader.startsWith('ko')) first = 'ko';
+    else if (reader.startsWith('fr')) first = 'fr';
+    else if (reader.startsWith('zh')) first = 'zhHans';
+    else if (!reader.startsWith('ja')) first = 'en';
+  } catch (_) {}
+  apply(first);
+
+  // Fill each card from its site's own page: the icon its tab shows, and the
+  // elements it marks data-home="name" · "blurb" · "meta". The per-language
+  // spans come over as they are, so the language switch above
+  // shows them as it shows this page's own.
+  const fill = async (card) => {
+    try {
+      const res = await fetch(card.dataset.site, { cache: 'no-cache' });
+      if (!res.ok) return card.removeAttribute('href');
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const icon = doc.querySelector('link[rel="icon"]');
+      if (icon) card.querySelector('.app-icon').src = new URL(icon.getAttribute('href'), res.url).href;
+      for (const slot of ['name', 'blurb', 'meta']) {
+        const from = doc.querySelector(`[data-home="${slot}"]`);
+        const to = card.querySelector(`[data-slot="${slot}"]`);
+        if (from && to) to.replaceChildren(...[...from.childNodes].map((n) => document.importNode(n, true)));
+      }
+    } catch (_) { card.removeAttribute("href"); }
+  };
+  document.querySelectorAll('[data-site]').forEach(fill);
+</script>
+</body>
+</html>

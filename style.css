@@ -1,0 +1,84 @@
+/* MYOUN — the home of the apps. The same page as each app's site (white,
+   dark text, one red for what matters), so going from here to an app is
+   going to the next room, not to another house. */
+
+:root {
+  --page: #ffffff;
+  --text: #1f1f1f;
+  --text-muted: #6b6b6b;
+  --line: #e6e6e6;
+  --mark: #c0392b;
+  --measure: 44rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Segoe UI", Roboto, sans-serif;
+}
+html[lang="ko"] {
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+}
+html[lang="zh-Hans"] {
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+}
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: anywhere; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="ja"] [data-lang]:not([data-lang="ja"]),
+html[lang="ko"] [data-lang]:not([data-lang="ko"]),
+html[lang="en"] [data-lang]:not([data-lang="en"]),
+html[lang="fr"] [data-lang]:not([data-lang="fr"]),
+html[lang="zh-Hans"] [data-lang]:not([data-lang="zhHans"]) { display: none; }
+
+a { color: inherit; }
+
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--gutter); }
+
+.site-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  padding: 1.25rem 0; border-bottom: 1px solid var(--line);
+}
+.wordmark { font-weight: 700; letter-spacing: 0.08em; text-decoration: none; }
+.lang-switch { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.lang-switch button {
+  font: inherit; font-size: 0.8125rem; color: var(--text-muted);
+  background: none; border: 1px solid transparent; border-radius: 4px;
+  padding: 0.125rem 0.5rem; cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] { color: var(--text); border-color: var(--line); }
+
+.intro { padding: 3.5rem 0 2rem; }
+.intro h1 { margin: 0; font-size: 2rem; letter-spacing: 0.08em; }
+.lede { margin: 0.5rem 0 0; color: var(--text-muted); }
+
+.apps { display: grid; gap: 1rem; padding-bottom: 3rem; }
+.app {
+  display: flex; gap: 1.25rem; align-items: flex-start;
+  padding: 1.25rem; border: 1px solid var(--line); border-radius: 8px;
+  text-decoration: none;
+}
+.app[href]:hover { border-color: var(--text); }
+.app[href]:hover h2 { color: var(--mark); }
+.app-icon { flex: none; width: 56px; height: 56px; }
+.app-text h2 { margin: 0; font-size: 1.25rem; }
+.app-text p { margin: 0.25rem 0 0; }
+.app-meta { color: var(--text-muted); font-size: 0.8125rem; }
+/* The lines a card reads from its site keep their room before the site
+   answers (or when it does not yet), so nothing pops in or pushes down. */
+.app-text [data-slot="blurb"] { min-height: 1.75em; }
+.app-text [data-slot="meta"] { min-height: 3.5em; }
+
+.site-foot { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; color: var(--text-muted); font-size: 0.8125rem; }
+.site-foot p { margin: 0; }
